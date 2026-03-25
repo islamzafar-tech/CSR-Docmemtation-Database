@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSR Visa Quick Search</title>
+    <style>
+        :root {
+            --bg-page: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --primary: #3b82f6;
+            --highlight: #fef08a;
+            --highlight-bg: rgba(254, 240, 138, 0.2);
+            
+            /* Visa Colors */
+            --color-500: #3b82f6; /* Blue */
+            --color-482: #a855f7; /* Purple */
+            --color-189: #f97316; /* Orange */
+            --color-190: #eab308; /* Yellow */
+            --color-491: #8b5cf6; /* Violet */
+            --color-485: #10b981; /* Green */
+            --color-600: #ef4444; /* Red */
+            --color-186: #64748b; /* Slate */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1.2rem 1.2rem 1.2rem 3rem;
+            font-size: 1.2rem;
+            background-color: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
+            color: var(--text-main);
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            background-color: var(--bg-input);
+            color: var(--text-main);
+        }
+
+        .filter-btn.active {
+            color: #fff;
+            border-color: transparent;
+        }
+        
+        /* Active Filter Colors */
+        .filter-btn.active[data-filter="All"] { background-color: var(--primary); }
+        .filter-btn.active[data-filter="500"] { background-color: var(--color-500); }
+        .filter-btn.active[data-filter="482"] { background-color: var(--color-482); }
+        .filter-btn.active[data-filter="189"] { background-color: var(--color-189); }
+        .filter-btn.active[data-filter="190"] { background-color: var(--color-190); }
+        .filter-btn.active[data-filter="491"] { background-color: var(--color-491); }
+        .filter-btn.active[data-filter="485"] { background-color: var(--color-485); }
+        .filter-btn.active[data-filter="600"] { background-color: var(--color-600); }
+        .filter-btn.active[data-filter="186"] { background-color: var(--color-186); }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .results {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            transition: transform 0.1s;
+        }
+
+        .card:hover {
+            border-color: #475569;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: white;
+        }
+
+        .badge-500 { background-color: var(--color-500); }
+        .badge-482 { background-color: var(--color-482); }
+        .badge-189 { background-color: var(--color-189); }
+        .badge-190 { background-color: var(--color-190); }
+        .badge-491 { background-color: var(--color-491); }
+        .badge-485 { background-color: var(--color-485); }
+        .badge-600 { background-color: var(--color-600); }
+        .badge-186 { background-color: var(--color-186); }
+
+        .question {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .answer {
+            color: #cbd5e1;
+            white-space: pre-line;
+        }
+
+        mark {
+            background-color: var(--highlight-bg);
+            color: var(--highlight);
+            border-radius: 2px;
+            padding: 0 2px;
+            font-weight: bold;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Visa Quick Search</h1>
+        <div class="subtitle">CSR On-Call Reference Tool</div>
+    </header>
+
+    <div class="search-container">
+        <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search visa questions... e.g. work rights, processing time, documents" autocomplete="off" autofocus>
+    </div>
+
+    <div class="filters" id="filters">
+        <button class="filter-btn active" data-filter="All">All Visas</button>
+        <button class="filter-btn" data-filter="500">500 Student</button>
+        <button class="filter-btn" data-filter="189">189 Skilled Indep.</button>
+        <button class="filter-btn" data-filter="190">190 Skilled Nom.</button>
+        <button class="filter-btn" data-filter="491">491 Regional</button>
+        <button class="filter-btn" data-filter="482">482 Employer</button>
+        <button class="filter-btn" data-filter="186">186 ENS</button>
+        <button class="filter-btn" data-filter="485">485 Graduate</button>
+        <button class="filter-btn" data-filter="600">600 Visitor</button>
+    </div>
+
+    <div class="status-bar">
+        <span id="totalBadgeSpan">0 Q&As loaded</span>
+        <span id="resultCountSpan">0 results found</span>
+    </div>
+
+    <div class="results" id="results">
+        <!-- Cards will be injected here via JavaScript -->
+    </div>
+
+    <script>
+        // Database of Q&As
+        const db = [
+            // Student Visa (500) - Situational & Problem Solving Scenarios
+            { visa: '500', name: 'Student Visa', q: 'Scenario: My visa is expiring, but I haven\'t finished my course yet. What do I do?', a: 'Solution: You must apply for a NEW Student Visa (Subclass 500) onshore BEFORE your current visa expires. You will need a new CoE from your education provider covering the remaining study period, and you must extend your OSHC.' },
+            { visa: '500', name: 'Student Visa', q: 'Scenario: I want to change my university/college. Can I just switch?', a: 'Solution: If you have NOT completed 6 months of your principal course, you need a "Release Letter" from your current provider. If you change to a lower-level qualification (e.g., Bachelor to Diploma), you MUST apply for a new student visa. If staying at the same level, you just need a new CoE and to update Immigration.' },
+            { visa: '500', name: 'Student Visa', q: 'Scenario: I am failing my subjects and my university is threatening to cancel my CoE.', a: 'Solution: This is serious. You must appeal internally with the university immediately. If your CoE is cancelled, you have 28 days to enroll in a new course and get a new CoE, otherwise the Department of Home Affairs may cancel your visa (Breach of Condition 8202).' },
+            { visa: '500', name: 'Student Visa', q: 'Scenario: I want to work more than 48 hours a fortnight to pay my fees.', a: 'Solution: You CANNOT work more than 48 hours per fortnight while your course is in session. If caught, your visa is at high risk of cancellation. The ONLY exception is during official university scheduled breaks, where you can work unlimited hours.' },
+            { visa: '500', name: 'Student Visa', q: 'Scenario: I’m in Australia on a 500 visa and want my spouse/partner to join me.', a: 'Solution: If you declared them in your original application, they can apply as a "Subsequent Entrant" (Subclass 500). You must prove financial capacity to support them and add them to your OSHC policy.' },
+            { visa: '500', name: 'Student Visa', q: 'Scenario: My OSHC (insurance) expired but my visa is still valid.', a: 'Solution: You are in breach of Visa Condition 8501. You must immediately renew your OSHC and backdate it so there is no gap in coverage. A gap in coverage can lead to visa cancellation during compliance checks.' },
+            { visa: '500', name: 'Student Visa', q: 'Scenario: I am onshore holding a Visitor Visa (600) and want to apply for a Student Visa.', a: 'Solution: Check your current Visitor Visa grant letter. If it has Condition 8503 (No Further Stay), you CANNOT apply onshore (unless you get a waiver). If there is no 8503, you can apply for the 500 visa onshore and will receive a Bridging Visa A.' },
+            { visa: '500', name: 'Student Visa', q: 'Scenario: I applied for a new student visa onshore and got a Bridging Visa A (BVA). Can I go home for a holiday?', a: 'Solution: No. If you leave Australia on a BVA, you cannot re-enter. You MUST apply for a Bridging Visa B (BVB) before you leave, which allows you to travel and return while waiting for your student visa.' },
+            { visa: '500', name: 'Student Visa', q: 'Scenario: Can I drop out of my course and start my own business?', a: 'Solution: No. If you drop out, your CoE is cancelled and your student visa will be cancelled. While you *can* start a business on a student visa, the hours you work on it count towards your 48-hour fortnightly limit, and you MUST remain enrolled and attending classes.' },
+            { visa: '500', name: 'Student Visa', q: 'Scenario: My student visa was refused. What are my options?', a: 'Solution: If you applied onshore, you typically have 21 days to appeal the decision to the AAT (Administrative Appeals Tribunal). If applied offshore, you cannot appeal to the AAT; your only option is to fix the issues and lodge a new application.' },
+            { visa: '500', name: 'Student Visa', q: 'Scenario: I can’t afford to pay my next semester tuition fees.', a: 'Solution: You must contact your education provider immediately to negotiate a payment plan. If you simply don\'t pay, the provider will cancel your CoE, which triggers Immigration to issue a Notice of Intention to Consider Cancellation (NOICC) for your visa.' },
+            { visa: '500', name: 'Student Visa', q: 'Scenario: I want to apply for PR (Permanent Residency) directly from my Student Visa.', a: 'Solution: While possible, most students do not have the points/experience. The standard pathway is to finish your course, apply for the 485 Temporary Graduate Visa (to get full work rights), gain work experience, get a Skills Assessment, and THEN apply for PR (189/190/491).' },
+
+            // Skilled Independent (189)
+            { visa: '189', name: 'Skilled Independent', q: 'Does subclass 189 require a sponsor?', a: 'No. The 189 is an independent visa; you do not need a sponsor or nominator.' },
+            { visa: '189', name: 'Skilled Independent', q: 'What is the maximum age limit for the 189 visa?', a: 'Applicants must be under 45 years of age at the time they are invited to apply.' },
+            { visa: '189', name: 'Skilled Independent', q: 'Do I need a skills assessment?', a: 'Yes, a positive skills assessment for your nominated occupation (which must be on the relevant skilled occupation list) is mandatory.' },
+
+            // Skilled Nominated (190)
+            { visa: '190', name: 'Skilled Nominated', q: 'What is the difference between 189 and 190?', a: 'The 190 visa requires nomination by an Australian State or Territory government agency, whereas the 189 does not.' },
+            { visa: '190', name: 'Skilled Nominated', q: 'Do I have to live in the nominating state?', a: 'Yes, typically you are required to commit to living and working in the nominating state or territory for at least two years.' },
+
+            // Skilled Work Regional (491)
+            { visa: '491', name: 'Skilled Work Regional', q: 'Is the 491 a permanent visa?', a: 'No, it is a provisional visa valid for 5 years. However, it provides a pathway to permanent residency (Subclass 191) after 3 years if income and residence conditions are met.' },
+            { visa: '491', name: 'Skilled Work Regional', q: 'Where can I live on a 491 visa?', a: 'You must live, work, and study in a designated regional area of Australia.' },
+
+            // Employer-Sponsored (482)
+            { visa: '482', name: 'TSS Employer-Sponsored', q: 'What is the processing time for subclass 482?', a: 'Processing times generally range from 1 to 4 months, depending on the stream (Short-term, Medium-term, or Labour Agreement).' },
+            { visa: '482', name: 'TSS Employer-Sponsored', q: 'Can my family join me on a 482 visa?', a: 'Yes, you can include secondary applicants (partner, dependent children) in your visa application.' },
+            { visa: '482', name: 'TSS Employer-Sponsored', q: 'Are English language tests required?', a: 'Yes, most applicants need to prove sufficient English language proficiency, though some passport holders are exempt.' },
+
+            // Employer Nomination Scheme (186)
+            { visa: '186', name: 'Employer Nomination Scheme', q: 'Is the 186 a permanent visa?', a: 'Yes, the Subclass 186 is a permanent employer-sponsored visa.' },
+            { visa: '186', name: 'Employer Nomination Scheme', q: 'What are the main streams for the 186 visa?', a: 'Direct Entry stream, Temporary Residence Transition stream, and Labour Agreement stream.' },
+
+            // Temporary Graduate (485)
+            { visa: '485', name: 'Temporary Graduate', q: 'How soon must I apply after completing my course?', a: 'You must apply within 6 months of your course completion date (not the graduation date).' },
+            { visa: '485', name: 'Temporary Graduate', q: 'Can I apply for a 485 visa without an IELTS test?', a: 'No, evidence of English language proficiency is required unless you hold a passport from specific English-speaking countries.' },
+
+            // Visitor (600)
+            { visa: '600', name: 'Visitor Visa', q: 'Can I extend my visitor visa while in Australia?', a: 'If your current visa does not have a "No Further Stay" (8503) condition, you can usually apply for another visa while onshore.' },
+            { visa: '600', name: 'Visitor Visa', q: 'Can I work on a visitor visa?', a: 'No. The Subclass 600 does not allow you to work in Australia.' }
+        ];
+
+        let currentFilter = 'All';
+        
+        const searchInput = document.getElementById('searchInput');
+        const filtersContainer = document.getElementById('filters');
+        const resultsContainer = document.getElementById('results');
+        const totalBadgeSpan = document.getElementById('totalBadgeSpan');
+        const resultCountSpan = document.getElementById('resultCountSpan');
+
+        totalBadgeSpan.textContent = `${db.length} Q&As loaded`;
+
+        // Highlight matched text
+        function highlightText(text, term) {
+            if (!term) return text;
+            const regex = new RegExp(`(${term})`, 'gi');
+            return text.replace(regex, '<mark>$1</mark>');
+        }
+
+        function renderResults() {
+            const term = searchInput.value.toLowerCase().trim();
+            resultsContainer.innerHTML = '';
+
+            const filtered = db.filter(item => {
+                const matchFilter = currentFilter === 'All' || item.visa === currentFilter;
+                const matchSearch = item.q.toLowerCase().includes(term) || item.a.toLowerCase().includes(term);
+                return matchFilter && matchSearch;
+            });
+
+            resultCountSpan.textContent = `${filtered.length} results found`;
+
+            if (filtered.length === 0) {
+                resultsContainer.innerHTML = `<div class="no-results">No answers found for "${term}"</div>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                const highlightedQ = highlightText(item.q, term);
+                const highlightedA = highlightText(item.a, term);
+
+                card.innerHTML = `
+                    <span class="badge badge-${item.visa}">${item.visa} ${item.name}</span>
+                    <div class="question">${highlightedQ}</div>
+                    <div class="answer">${highlightedA}</div>
+                `;
+                resultsContainer.appendChild(card);
+            });
+        }
+
+        // Event Listeners
+        searchInput.addEventListener('input', renderResults);
+
+        filtersContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('filter-btn')) {
+                // Remove active from all
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                // Add active to clicked
+                e.target.classList.add('active');
+                // Update filter and re-render
+                currentFilter = e.target.getAttribute('data-filter');
+                renderResults();
+                searchInput.focus(); // Keep focus on search bar for fluid typing
+            }
+        });
+
+        // Initial render
+        renderResults();
+    </script>
+</body>
+</html>
